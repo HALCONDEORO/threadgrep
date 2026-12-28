@@ -472,6 +472,7 @@ impl Engine<'_> {
             }
         }
         self.ctx.note("search", UNDATED, None, whole.undated);
+        let absent_words = absent_terms(&matcher, &whole);
         let messages: u64 = whole.counts.values().map(|c| c.1).sum();
         let mut found = score(whole.talks, &matcher, request, messages, &whole.exact, &whole.near, None);
         name_apart(&mut found, &whole.marks);
@@ -480,6 +481,7 @@ impl Engine<'_> {
         }
         let mut warnings = self.warnings();
         warnings.extend(absent);
+        warnings.extend(absent_words);
         Ok(SearchAnswer {
             conversations: found,
             searched: Coverage {
@@ -1455,6 +1457,26 @@ fn weights(messages: u64, exact: &[u64], near: &[u64], s: &Scoring) -> Vec<(f64,
     // A near match counts only for a term that nobody wrote that way.
     let both = exact.iter().zip(near);
     both.map(|(&e, &n)| if e == 0 && n > 0 { (weigh(n), weigh(n) * s.typo_weight) } else { (weigh(e), 0.0) }).collect()
+}
+
+/// The words of the query that no conversation searched contains. A result can then only match the
+/// other words, and a reader who sees ten of them must not read that as "this was done before".
+fn absent_terms(matcher: &Matcher, part: &Part) -> Vec<Warning> {
+    matcher
+        .finders
+        .iter()
+        .zip(part.exact.iter().zip(part.near.iter()))
+        .filter(|(_, (exact, near))| **exact == 0 && **near == 0)
+        .map(|(finder, _)| Warning {
+            source: String::new(),
+            message: format!(
+                "the word «{}» appears in no conversation searched, so a result can only match the other words",
+                finder.term()
+            ),
+            count: 1,
+            example: None,
+        })
+        .collect()
 }
 
 /// The order of an answer: by score, then the newest, then by source and by id.

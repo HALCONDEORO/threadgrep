@@ -250,7 +250,8 @@ fn coverage(hosts: &[HostReport], paint: &Paint) -> String {
 fn warning(host: &str, w: &crate::context::Warning) -> String {
     let example = w.example.as_deref().map(|e| format!(" ({})", clean_line(e))).unwrap_or_default();
     let count = if w.count > 1 { format!("{} times: ", w.count) } else { String::new() };
-    format!("WARNING: {host}: {}: {count}{}{example}", clean_line(&w.source), clean_line(&w.message))
+    let source = if w.source.is_empty() { String::new() } else { format!("{}: ", clean_line(&w.source)) };
+    format!("WARNING: {host}: {source}{count}{}{example}", clean_line(&w.message))
 }
 
 pub fn shown(host: &str, remote: bool, s: &ShowAnswer, settings: &Settings) -> String {

@@ -288,6 +288,11 @@ impl Finder {
         }
     }
 
+    /// The word as it was asked for.
+    pub fn term(&self) -> &str {
+        &self.term
+    }
+
     pub fn find(&self, low: &str) -> Option<usize> {
         self.next(low, 0).map(|(at, _)| at)
     }
