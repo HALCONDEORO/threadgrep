@@ -302,6 +302,7 @@ impl Adapter for Kimi {
             return;
         }
         if place.parent.is_some() && !ask.subagents {
+            ctx.note(ID, super::SUBAGENTS, None, 1);
             return;
         }
         let mut c = Conversation::new(ID, place.id);

@@ -458,6 +458,7 @@ fn task(unit: &Unit, ask: &Ask, ctx: &Ctx) -> Option<Conversation> {
     c.subagent = about.parent.is_some();
     c.parent = about.parent.map(|p| format!("{ID}:{p}"));
     if c.subagent && !ask.subagents {
+        ctx.note(ID, super::SUBAGENTS, None, 1);
         return None;
     }
     c.messages = task_messages(folder, ask, ctx);

@@ -179,6 +179,8 @@ fn read_file(unit: &Unit, ask: &Ask, ctx: &Ctx, sink: &mut dyn FnMut(Conversatio
     });
     if !c.subagent || ask.subagents {
         sink(c);
+    } else {
+        ctx.note(ID, super::SUBAGENTS, None, 1);
     }
 }
 

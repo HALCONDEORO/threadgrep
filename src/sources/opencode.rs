@@ -693,6 +693,7 @@ fn session_file(path: &Path, ask: &Ask, ctx: &Ctx) -> Option<Conversation> {
     }
     rows.iter().filter_map(|row| row.folder.as_ref()).for_each(|f| c.add_folder(f));
     if c.subagent && !ask.subagents && ask.id.is_none() {
+        ctx.note(ID, super::SUBAGENTS, None, 1);
         return None;
     }
     let mut all: Vec<(Option<i64>, String, PathBuf, String)> = Vec::new();
@@ -1199,7 +1200,9 @@ mod tests {
             r#"{"id":"ses_2","parentID":"ses_1","title":"Child session - 2030-01-01T00:00:00.000Z","time":{"archived":5}}"#.into(),
         ));
         let (got, warnings) = read_json(&files, &Ask::default());
-        assert!(warnings.is_empty(), "{warnings:?}");
+        // The child session is a subagent and was not asked for: it is left out and said.
+        assert_eq!(warnings.len(), 1, "{warnings:?}");
+        assert!(warnings[0].contains("subagent conversations are not searched"), "{warnings:?}");
         assert_eq!(got.len(), 1);
         assert_eq!(visible(&got[0]), SAID);
         assert_eq!(got[0].messages.len(), 2);
