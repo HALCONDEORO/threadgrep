@@ -386,6 +386,8 @@ pub fn reads_packs(id: &str) -> bool {
 /// For [`Ctx::leave_out`].
 const BESIDE: &str = "it is in the folder of a session, which is checked with that session";
 
+/// Said when subagent transcripts exist but were not asked for.
+pub const SUBAGENTS: &str = "subagent conversations are not searched; add --subagents to include them";
 const UNFINISHED: &str = "a packed conversation cannot be read to its end";
 const NO_TRANSCRIPT: &str = "a packed conversation holds no transcript with the name of the file";
 

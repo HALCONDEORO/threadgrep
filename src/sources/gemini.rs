@@ -330,6 +330,7 @@ fn session(family: &Family, unit: &Unit, ask: &Ask, ctx: &Ctx, sink: &mut dyn Fn
     let own = s.id.unwrap_or_else(|| name.clone());
     let subagent = s.subagent || nested.is_some();
     if subagent && !ask.subagents {
+        ctx.note(ID, super::SUBAGENTS, None, 1);
         return;
     }
     let (id, parent) = match (subagent, nested) {

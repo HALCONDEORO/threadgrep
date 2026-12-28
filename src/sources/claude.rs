@@ -333,6 +333,7 @@ impl Adapter for Claude {
         }
         let subagent = name.starts_with("agent-");
         if subagent && !ask.subagents {
+            ctx.note(ID, super::SUBAGENTS, None, 1);
             return;
         }
         let mut c = Conversation::new(ID, name);
